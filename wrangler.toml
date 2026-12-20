@@ -1,0 +1,8 @@
+name = "edobi-kasir-laundry"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "edobi-db"
+database_id = "6a5c7b74-5fcd-4ca2-b724-fd973aad543b"
