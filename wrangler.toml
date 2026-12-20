@@ -6,3 +6,7 @@ pages_build_output_dir = "public"
 binding = "DB"
 database_name = "edobi-db"
 database_id = "6a5c7b74-5fcd-4ca2-b724-fd973aad543b"
+
+# Tambahkan Secret di Dashboard Cloudflare Pages -> Settings -> Environment Variables:
+# AUTH_SECRET = "Nikah1309@Nikah1309@Nikah1309@Nikah1309@"
+# WEBHOOK_SECRET = "ganti-dengan-token-rahasia-midtrans-atau-lynk"

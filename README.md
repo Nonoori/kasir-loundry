@@ -1,9 +1,16 @@
-# edobi - Kasir Laundry Fullstack V2 (Landing Page + Multi-Role + Komisi)
+# edobi SaaS V3 (Cloudflare Pages + D1 Full-Stack)
 
-Isi paket:
-- `public/index.html` : Landing Page + Login Multi-Role (Pegawai A, Pegawai B, Owner Trial/Premium, Super Admin) + Mesin Kasir + Komisi Pegawai + Struk Thermal Eppos 58mm + Tombol Teruskan ke WA User.
-- `db/schema.sql` : Skema Cloudflare D1 (termasuk kolom komisi & pegawai penanggung jawab di tabel `orders`).
-- `db/seed_dummy.sql` : Data dummy Super Admin, Owner, Pegawai A, Pegawai B, order & komisi.
-- `db/clean_dummy.sql` : Script hapus data dummy.
-- `functions/api/bootstrap.js` : API Cloudflare Pages Function untuk D1.
-- `wrangler.toml` : Konfigurasi binding D1.
+Paket V3 sudah menggunakan autentikasi server (PBKDF2 + HMAC-SHA256 HttpOnly cookie), isolasi multi-tenant berdasarkan `outlet_id`, CRUD order & pelunasan terhubung ke D1, serta webhook aktivasi paket Premium.
+
+## Cara Deploy
+1. Buat database D1: `npx wrangler d1 create edobi-db`
+2. Masukkan `database_id` ke `wrangler.toml`.
+3. Set Environment Variables di Dashboard Cloudflare Pages:
+   - `AUTH_SECRET` (string acak rahasia)
+   - `WEBHOOK_SECRET` (token rahasia untuk webhook QRIS/Midtrans/Lynk.id)
+4. Jalankan skema dan dummy:
+   ```bash
+   npx wrangler d1 execute edobi-db --remote --file=./db/schema.sql
+   npx wrangler d1 execute edobi-db --remote --file=./db/seed_dummy.sql
+   ```
+5. Push seluruh isi folder ke GitHub dan deploy via **Cloudflare Pages** (Build output directory: `public`).
