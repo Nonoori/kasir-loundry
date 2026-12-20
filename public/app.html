@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>edobi - Dashboard Kasir D1</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root { --coral:#E84C43; --bg:#F1F2FF; --slate:#6B6D94; --dark:#1E2433; --wa:#25D366; --green:#16A34A; --muted:#64748B; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--dark); }
+    .bar { background:var(--slate); color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+    .wrap { max-width:980px; margin:0 auto; padding:16px; }
+    .grid { display:grid; gap:14px; grid-template-columns:1fr; }
+    @media(min-width:768px){ .grid{ grid-template-columns:1fr 1.2fr; } }
+    .card { background:#fff; border-radius:14px; padding:16px; border:1px solid #e6e8f5; }
+    .btn { border:none; border-radius:8px; padding:9px 12px; font-weight:700; cursor:pointer; font-size:13px; display:inline-flex; gap:6px; align-items:center; }
+    .btn-coral { background:var(--coral); color:#fff; }
+    .btn-wa { background:var(--wa); color:#fff; }
+    .btn-green { background:var(--green); color:#fff; }
+    .btn-dark { background:var(--dark); color:#fff; }
+    label { display:block; font-size:12px; font-weight:700; margin:8px 0 3px; }
+    input, select { width:100%; padding:8px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; }
+    .order { border:1px solid #ececf5; border-radius:10px; padding:10px; margin-bottom:8px; font-size:13px; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; padding:16px; }
+    .modal.open { display:flex; }
+    .modal-box { background:#fff; width:100%; max-width:350px; border-radius:14px; padding:16px; }
+    .receipt { border:1px dashed #9ca3af; padding:12px; font-family:monospace; font-size:12px; margin:10px 0; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div>
+      <strong id="hdrOutlet">Memuat...</strong>
+      <div style="font-size:11px;opacity:.85;" id="hdrUser">-</div>
+    </div>
+    <button class="btn btn-coral" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+  </div>
+
+  <div class="wrap">
+    <div id="superView" style="display:none;" class="card">
+      <h3>Panel Super Admin (Semua Tenant D1)</h3>
+      <div id="superList"></div>
+    </div>
+
+    <div id="tenantView" class="grid" style="display:none;">
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Transaksi Baru (Tersimpan ke D1)</h3>
+        <form id="orderForm">
+          <label>Nama Pelanggan</label>
+          <input id="custName" required />
+          <label>No. WA Pelanggan</label>
+          <input id="custPhone" placeholder="62812..." required />
+          <label>Layanan</label>
+          <select id="srvSelect"></select>
+          <label>Qty (Kg / Pcs)</label>
+          <input id="ordQty" type="number" step="0.1" min="0.5" value="2" required />
+          <label>Pegawai Penanggung Jawab</label>
+          <select id="empSelect"></select>
+          <label>Status Pembayaran</label>
+          <select id="paySelect"><option value="Lunas">Lunas</option><option value="Belum Lunas">Belum Lunas</option></select>
+          <button type="submit" class="btn btn-coral" style="width:100%;margin-top:12px;">Simpan ke Database D1</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Daftar Order & Pelunasan</h3>
+        <div id="orderList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="rcpModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Struk Thermal 58mm</strong>
+        <button onclick="document.getElementById('rcpModal').classList.remove('open')" style="border:none;background:none;font-size:20px;cursor:pointer;">&times;</button>
+      </div>
+      <div class="receipt" id="rcpBody"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-dark" onclick="window.print()">Cetak Sekarang</button>
+        <button class="btn btn-wa" onclick="sendWA()"><i class="fa-brands fa-whatsapp"></i> Teruskan ke WA User</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ctx = null;
+    let activeOrder = null;
+    const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    async function load() {
+      const res = await fetch("/api/bootstrap");
+      if (res.status === 401) { window.location.href = "/"; return; }
+      const json = await res.json();
+      if (!json.ok) { alert(json.error); return; }
+      ctx = json;
+
+      if (json.role === "superadmin") {
+        document.getElementById("hdrOutlet").textContent = "Super Admin edobi";
+        document.getElementById("hdrUser").textContent = "Semua Tenant";
+        document.getElementById("superView").style.display = "block";
+        document.getElementById("superList").innerHTML = json.data.outlets.map(o =>
+          `<div class="order"><strong>${o.name}</strong> — ${o.address} (${o.phone_wa})</div>`
+        ).join("");
+        return;
+      }
+
+      document.getElementById("tenantView").style.display = "grid";
+      document.getElementById("hdrOutlet").textContent = json.data.outlet.name;
+      const plan = json.data.subscription ? json.data.subscription.plan_type.toUpperCase() : "TRIAL";
+      document.getElementById("hdrUser").textContent = `${json.user.name} (${json.user.role}) • Paket: ${plan}`;
+
+      document.getElementById("srvSelect").innerHTML = json.data.services.map(s =>
+        `<option value="${s.id}">${s.name} (${rp(s.price_idr)}/${s.unit})</option>`
+      ).join("");
+      document.getElementById("empSelect").innerHTML = json.data.employees.map(e =>
+        `<option value="${e.user_id}">${e.name} (${e.commission_rate}%)</option>`
+      ).join("") || `<option value="${json.user.uid}">${json.user.name}</option>`;
+
+      document.getElementById("orderList").innerHTML = json.data.orders.map(o => `
+        <div class="order">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>${o.customer_name} (${o.order_code})</strong>
+            <span>${o.status} • ${o.payment_status}</span>
+          </div>
+          <div style="color:#64748b;margin:4px 0;">${o.service_name} (${o.qty} ${o.unit}) • ${rp(o.total_price)} • Komisi: ${rp(o.commission_amount)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <select style="width:auto;" onchange="patchOrder('${o.id}', { status: this.value })">
+              ${["Antrian","Proses","Siap Ambil","Selesai","Batal"].map(s => `<option ${s===o.status?'selected':''}>${s}</option>`).join("")}
+            </select>
+            ${o.payment_status !== 'Lunas' ? `<button class="btn btn-green" onclick="patchOrder('${o.id}', { payment_status: 'Lunas' })">Tandai Lunas</button>` : ''}
+            <button class="btn btn-coral" onclick='openRcp(${JSON.stringify(o)})'>Struk & WA</button>
+          </div>
+        </div>
+      `).join("") || "<p>Belum ada order.</p>";
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: document.getElementById("custName").value,
+          customer_phone: document.getElementById("custPhone").value,
+          service_id: document.getElementById("srvSelect").value,
+          qty: document.getElementById("ordQty").value,
+          handled_by: document.getElementById("empSelect").value,
+          payment_status: document.getElementById("paySelect").value
+        })
+      });
+      const out = await res.json();
+      if (!out.ok) return alert(out.error);
+      e.target.reset();
+      load();
+    });
+
+    async function patchOrder(id, payload) {
+      const res = await fetch(`/api/orders/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const out = await res.json();
+      if (!out.ok) return alert(out.error);
+      load();
+    }
+
+    function openRcp(o) {
+      activeOrder = o;
+      document.getElementById("rcpBody").innerHTML = `
+        <div style="text-align:center;"><strong>${ctx.data.outlet.name}</strong><br/>${ctx.data.outlet.address}</div><hr/>
+        Order: ${o.order_code}<br/>Pelanggan: ${o.customer_name}<br/>Layanan: ${o.service_name} (${o.qty} ${o.unit})<br/>
+        <strong>TOTAL: ${rp(o.total_price)}</strong> (${o.payment_status})<br/>Status: ${o.status}
+      `;
+      document.getElementById("rcpModal").classList.add("open");
+    }
+
+    function sendWA() {
+      if (!activeOrder) return;
+      const phone = (activeOrder.customer_phone || "").replace(/[^0-9]/g, "");
+      const text = `*${ctx.data.outlet.name}*\nNo: ${activeOrder.order_code}\nLayanan: ${activeOrder.service_name}\nQty: ${activeOrder.qty} ${activeOrder.unit}\nTotal: ${rp(activeOrder.total_price)} (${activeOrder.payment_status})\nStatus: ${activeOrder.status}`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    async function logout() {
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.href = "/";
+    }
+
+    load();
+  </script>
+</body>
+</html>

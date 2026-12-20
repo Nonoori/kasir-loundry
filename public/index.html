@@ -1,817 +1,648 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>edobi - Aplikasi Kasir Laundry Multi-Role</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <style>
-    :root {
-      --coral: #E84C43;
-      --coral-dark: #cf3d35;
-      --purple-bg: #F1F2FF;
-      --slate: #6B6D94;
-      --pastel: #B1B4E5;
-      --wa: #25D366;
-      --dark: #1E2433;
-      --muted: #64748B;
-      --green: #16A34A;
-      --amber: #D97706;
-      --border: #E5E7EB;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--purple-bg); color: var(--dark); }
-    .hidden { display: none !important; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
-    .btn { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: .15s; }
-    .btn:active { transform: scale(.98); }
-    .btn-coral { background: var(--coral); color: #fff; }
-    .btn-coral:hover { background: var(--coral-dark); }
-    .btn-dark { background: var(--dark); color: #fff; }
-    .btn-wa { background: var(--wa); color: #fff; }
-    .btn-soft { background: var(--purple-bg); color: var(--slate); border: 1px solid #d9dcf5; }
-    .btn-outline { background: #fff; color: var(--dark); border: 1px solid var(--border); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .card { background: #fff; border: 1px solid #e6e8f5; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(30,36,51,.03); }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
-    .badge-coral { background: #FEE2E2; color: #B91C1C; }
-    .badge-green { background: #DCFCE7; color: #166534; }
-    .badge-blue { background: #DBEAFE; color: #1D4ED8; }
-    .badge-purple { background: #EDE9FE; color: #6D28D9; }
-    .badge-amber { background: #FEF3C7; color: #92400E; }
-
-    /* Navbar Landing */
-    header { background: #fff; border-bottom: 1px solid #e6e8f5; position: sticky; top: 0; z-index: 30; }
-    .nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
-    .brand { font-size: 22px; font-weight: 900; display: flex; align-items: center; gap: 8px; color: var(--dark); }
-    .brand i { color: var(--coral); }
-
-    /* Hero */
-    .hero { padding: 40px 0 28px; display: grid; gap: 20px; grid-template-columns: 1fr; }
-    @media(min-width: 768px) { .hero { grid-template-columns: 1.2fr 0.8fr; align-items: center; } }
-    .hero h1 { font-size: 32px; line-height: 1.15; margin: 10px 0; }
-    .hero p { color: var(--muted); line-height: 1.6; margin: 0 0 18px; }
-
-    /* Grid cards */
-    .grid-3 { display: grid; gap: 14px; grid-template-columns: 1fr; }
-    .grid-2 { display: grid; gap: 14px; grid-template-columns: 1fr; }
-    .grid-4 { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); }
-    @media(min-width: 768px) {
-      .grid-3 { grid-template-columns: repeat(3, 1fr); }
-      .grid-2 { grid-template-columns: repeat(2, 1fr); }
-      .grid-4 { grid-template-columns: repeat(4, 1fr); }
-    }
-
-    /* Role Login Cards */
-    .login-box { border: 1.5px solid #e6e8f5; border-radius: 14px; padding: 14px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
-    .login-box:hover { border-color: var(--coral); }
-
-    /* App Shell */
-    .app-bar { background: var(--slate); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; }
-    .role-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 56px; z-index: 20; }
-    .tab-btn { border: 1px solid var(--border); background: #fff; color: var(--muted); padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 12px; white-space: nowrap; cursor: pointer; }
-    .tab-btn.active { background: var(--coral); color: #fff; border-color: var(--coral); }
-    .stat-card { background: #fff; border-radius: 12px; padding: 12px; border: 1px solid #e6e8f5; }
-    .stat-card small { color: var(--muted); font-size: 11px; display: block; }
-    .stat-card strong { font-size: 18px; display: block; margin-top: 4px; }
-
-    /* Form */
-    label { font-size: 12px; font-weight: 700; color: var(--dark); display: block; margin: 10px 0 4px; }
-    input, select { width: 100%; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 9px; font-size: 13px; background: #fff; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #f1f5f9; }
-    th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
-
-    /* Modal */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
-    .modal-backdrop.open { display: flex; }
-    .modal-box { background: #fff; width: 100%; max-width: 390px; border-radius: 16px; padding: 16px; max-height: 92vh; overflow-y: auto; }
-    .receipt { border: 1px dashed #9ca3af; padding: 14px; font-family: monospace; font-size: 12px; background: #fcfcfd; margin: 10px 0; }
-    .receipt hr { border: none; border-top: 1px dashed #cbd5e1; margin: 7px 0; }
-    .row { display: flex; justify-content: space-between; gap: 8px; margin: 3px 0; }
-    .center { text-align: center; }
-  </style>
-</head>
-<body>
-
-  <!-- ======================= LANDING PAGE & LOGIN MULTI-ROLE ======================= -->
-  <div id="landingView">
-    <header>
-      <div class="wrap nav">
-        <div class="brand"><i class="fa-solid fa-soap"></i> edobi</div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <a href="#pricing" class="btn btn-soft btn-sm" style="text-decoration:none;">Paket</a>
-          <a href="#login-area" class="btn btn-coral btn-sm" style="text-decoration:none;"><i class="fa-solid fa-right-to-bracket"></i> Masuk</a>
-        </div>
-      </div>
-    </header>
-
-    <main class="wrap" style="padding-bottom:48px;">
-      <section class="hero">
-        <div>
-          <span class="badge badge-coral">Aplikasi Kasir Laundry • Cloudflare D1 Ready</span>
-          <h1>Kelola Kasir, Komisi Pegawai, & Struk WhatsApp dalam Satu Aplikasi</h1>
-          <p>Pisahkan hak akses <strong>Pegawai A</strong>, <strong>Pegawai B</strong>, <strong>Owner Laundry (Trial/Premium)</strong>, dan <strong>Super Admin</strong> secara otomatis. Dilengkapi mesin kasir cepat, kalkulasi komisi real-time, cetak thermal Eppos 58mm, dan kirim struk ke WA pelanggan.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a href="#login-area" class="btn btn-coral" style="text-decoration:none;"><i class="fa-solid fa-cash-register"></i> Pilih Role & Masuk Demo</a>
-            <a href="#pricing" class="btn btn-outline" style="text-decoration:none;">Lihat Harga Trial / Premium</a>
-          </div>
-        </div>
-        <div class="card" style="background:var(--slate);color:#fff;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:12px;opacity:.9;">Outlet Aktif</span>
-            <span class="badge badge-green">Live</span>
-          </div>
-          <h3 style="margin:6px 0 2px;">Max Wash Laundry</h3>
-          <div style="font-size:12px;opacity:.85;margin-bottom:14px;">Jl Kemang Utara No 40 Jakarta Selatan</div>
-          <div class="row" style="border-top:1px solid rgba(255,255,255,.2);padding-top:10px;">
-            <div><small style="opacity:.8;">Total Order</small><div style="font-size:20px;font-weight:800;" id="lpOrderCount">4</div></div>
-            <div><small style="opacity:.8;">Omset</small><div style="font-size:20px;font-weight:800;" id="lpOmset">Rp 205.200</div></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- LOGIN MULTI-ROLE -->
-      <section id="login-area" style="margin-top:12px;">
-        <h2 style="margin:0 0 6px;">Portal Login Multi-Role</h2>
-        <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">Klik langsung akun di bawah untuk masuk ke dashboard sesuai peran, komisi, dan hak akses masing-masing.</p>
-        <div class="grid-4" id="roleLoginGrid">
-          <!-- Render via JS -->
-        </div>
-      </section>
-
-      <!-- PAKET TRIAL & PREMIUM -->
-      <section id="pricing" style="margin-top:34px;">
-        <h2 style="margin:0 0 12px;">Paket Langganan edobi</h2>
-        <div class="grid-2">
-          <div class="card">
-            <span class="badge badge-purple">FREE TRIAL</span>
-            <h3 style="margin:8px 0 4px;">Gratis <small style="font-weight:500;color:var(--muted);">/ 15 hari</small></h3>
-            <ul style="padding-left:18px;font-size:13px;color:var(--muted);line-height:1.7;">
-              <li>Berlaku 15 hari sejak mendaftar</li>
-              <li>Maksimal 1 kios laundry</li>
-              <li>Semua fitur kasir & komisi terbuka</li>
-              <li>Tidak dapat diperpanjang</li>
-            </ul>
-            <button class="btn btn-soft" style="width:100%;" onclick="loginAs('owner')">Coba Akun Owner (Trial)</button>
-          </div>
-          <div class="card" style="border:2px solid var(--coral);">
-            <span class="badge badge-coral">PALING POPULER • PREMIUM</span>
-            <h3 style="margin:8px 0 4px;">Rp 55.000 <small style="font-weight:500;color:var(--muted);">/ bulan</small></h3>
-            <ul style="padding-left:18px;font-size:13px;color:var(--muted);line-height:1.7;">
-              <li>Berlaku 30 hari dan dapat diperpanjang</li>
-              <li>Maksimal 5 kios laundry</li>
-              <li>Laporan komisi pegawai & laba rugi lengkap</li>
-              <li>Prioritas dukungan QRIS & WA Gateway</li>
-            </ul>
-            <button class="btn btn-coral" style="width:100%;" onclick="loginAs('owner')">Masuk & Upgrade Premium</button>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- ======================= APLIKASI UTAMA (SETELAH LOGIN) ======================= -->
-  <div id="appView" class="hidden">
-    <div class="app-bar">
-      <div>
-        <div style="font-weight:800;font-size:16px;" id="activeUserName">Nama User</div>
-        <div style="font-size:11px;opacity:.85;" id="activeUserRole">Role • Max Wash Laundry</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <span class="badge badge-amber" id="activePlanBadge">TRIAL</span>
-        <button class="btn btn-coral btn-sm" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
-      </div>
-    </div>
-
-    <div class="role-tabs" id="appTabs"></div>
-
-    <main class="wrap" style="padding:16px 16px 48px;">
-      <!-- TAB 1: DASHBOARD / MESIN KASIR -->
-      <section id="tab-kasir" class="tab-panel">
-        <div class="grid-4" id="kasirStats" style="margin-bottom:14px;"></div>
-
-        <div class="grid-2">
-          <!-- Form Transaksi Baru -->
-          <div class="card">
-            <h3 style="margin:0 0 8px;"><i class="fa-solid fa-plus-circle" style="color:var(--coral);"></i> Transaksi Baru (Mesin Kasir)</h3>
-            <form id="newOrderForm">
-              <label>Nama Pelanggan</label>
-              <input type="text" id="ordCustomer" placeholder="Contoh: Ibu Ani" required />
-
-              <label>No. WhatsApp Pelanggan</label>
-              <input type="tel" id="ordPhone" placeholder="Contoh: 6281234567890" required />
-
-              <div class="grid-2">
-                <div>
-                  <label>Pilih Layanan</label>
-                  <select id="ordService"></select>
-                </div>
-                <div>
-                  <label>Qty (Kg / Pcs)</label>
-                  <input type="number" step="0.1" min="0.5" value="2" id="ordQty" required />
-                </div>
-              </div>
-
-              <div class="grid-2">
-                <div>
-                  <label>Dikerjakan oleh Pegawai</label>
-                  <select id="ordEmployee"></select>
-                </div>
-                <div>
-                  <label>Status Bayar</label>
-                  <select id="ordPayment">
-                    <option value="Lunas">Lunas</option>
-                    <option value="Belum Lunas">Belum Lunas</option>
-                  </select>
-                </div>
-              </div>
-
-              <div style="background:var(--purple-bg);padding:10px 12px;border-radius:10px;margin:12px 0;font-size:13px;">
-                <div class="row"><span>Estimasi Total:</span><strong id="calcTotal">Rp 0</strong></div>
-                <div class="row"><span>Estimasi Komisi Pegawai:</span><strong style="color:var(--green);" id="calcCommission">Rp 0</strong></div>
-              </div>
-
-              <button type="submit" class="btn btn-coral" style="width:100%;">
-                <i class="fa-solid fa-floppy-disk"></i> Simpan Order & Hitung Komisi
-              </button>
-            </form>
-          </div>
-
-          <!-- Daftar Order & Filter Status -->
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-              <h3 style="margin:0;">Daftar Order</h3>
-              <select id="orderFilterStatus" style="width:auto;padding:5px 8px;font-size:12px;" onchange="renderOrders()">
-                <option value="ALL">Semua Status</option>
-                <option value="Antrian">Antrian</option>
-                <option value="Proses">Proses</option>
-                <option value="Siap Ambil">Siap Ambil</option>
-                <option value="Selesai">Selesai</option>
-                <option value="Batal">Batal</option>
-              </select>
-            </div>
-            <div id="orderList" style="display:flex;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto;"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: KOMISI & PENDAPATAN PEGAWAI -->
-      <section id="tab-komisi" class="tab-panel hidden">
-        <div class="card">
-          <h3 style="margin:0 0 6px;">Laporan Pendapatan & Komisi Pegawai</h3>
-          <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">Menampilkan jumlah order, total omset yang ditangani, persentase komisi, dan nominal komisi bersih masing-masing pegawai.</p>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Pegawai</th>
-                  <th>Posisi</th>
-                  <th>Rate Komisi</th>
-                  <th>Jml Order</th>
-                  <th>Total Omset</th>
-                  <th>Total Komisi</th>
-                </tr>
-              </thead>
-              <tbody id="komisiTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 3: PENGELUARAN & KEUANGAN (OWNER) -->
-      <section id="tab-keuangan" class="tab-panel hidden">
-        <div class="grid-2">
-          <div class="card">
-            <h3 style="margin:0 0 8px;">Catat Pengeluaran Operasional</h3>
-            <form id="newExpenseForm">
-              <label>Nama Pengeluaran</label>
-              <input type="text" id="expTitle" placeholder="Contoh: Gas LPG 3kg" required />
-              <label>Nominal (Rp)</label>
-              <input type="number" id="expAmount" min="1000" required />
-              <button type="submit" class="btn btn-dark" style="width:100%;margin-top:12px;">Simpan Pengeluaran</button>
-            </form>
-          </div>
-          <div class="card">
-            <h3 style="margin:0 0 8px;">Riwayat Pengeluaran</h3>
-            <div id="expenseList"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 4: SETTING USAHA & LANGGANAN (OWNER) -->
-      <section id="tab-setting" class="tab-panel hidden">
-        <div class="grid-2">
-          <div class="card">
-            <h3 style="margin:0 0 8px;">Setting Usaha & Outlet</h3>
-            <form id="outletForm">
-              <label>Nama Laundry</label>
-              <input type="text" id="setOutletName" />
-              <label>Alamat</label>
-              <input type="text" id="setOutletAddr" />
-              <label>No. WhatsApp Outlet</label>
-              <input type="text" id="setOutletPhone" />
-              <label>Footer Struk Thermal 58mm</label>
-              <input type="text" id="setOutletFooter" />
-              <button type="submit" class="btn btn-coral" style="width:100%;margin-top:12px;">Simpan Pengaturan Outlet</button>
-            </form>
-          </div>
-          <div class="card">
-            <h3 style="margin:0 0 8px;">Status Langganan Owner</h3>
-            <div id="ownerPlanBox" style="background:var(--purple-bg);padding:14px;border-radius:12px;margin-bottom:12px;"></div>
-            <button class="btn btn-coral" style="width:100%;" onclick="upgradeToPremium()">
-              <i class="fa-solid fa-crown"></i> Upgrade / Perpanjang Premium (Rp 55.000/bln)
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 5: SUPERADMIN PANEL -->
-      <section id="tab-superadmin" class="tab-panel hidden">
-        <div class="grid-3" id="superStats" style="margin-bottom:14px;"></div>
-        <div class="card">
-          <h3 style="margin:0 0 10px;">Manajemen Akun Owner, Trial/Premium & Pegawai</h3>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Nama</th>
-                  <th>Role</th>
-                  <th>Email / WA</th>
-                  <th>Paket / Komisi</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="superTableBody"></tbody>
-            </table>
-          </div>
-          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="resetDemoData()"><i class="fa-solid fa-rotate"></i> Reset Data Demo</button>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- MODAL PREVIEW STRUK EPPOS 58MM + TERUSKAN KE WA USER -->
-  <div class="modal-backdrop" id="receiptModal">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong><i class="fa-brands fa-bluetooth-b" style="color:#3b82f6;"></i> Preview Eppos 58mm</strong>
-        <button onclick="closeReceipt()" style="border:none;background:none;font-size:22px;cursor:pointer;">&times;</button>
-      </div>
-      <div class="receipt" id="receiptContent"></div>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <button class="btn btn-dark" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak Sekarang</button>
-        <button class="btn btn-wa" onclick="sendWA()"><i class="fa-brands fa-whatsapp"></i> Teruskan ke WA User</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "edobi_v2_state";
-    const defaultState = {
-      outlet: {
-        name: "Max Wash Laundry",
-        address: "Jl Kemang Utara No 40 Jakarta Selatan",
-        phone: "6281234567890",
-        footer: "Terima kasih telah mencuci. Powered by edobi.id"
-      },
-      subscription: {
-        plan: "trial", // 'trial' | 'premium'
-        status: "active",
-        maxOutlets: 1,
-        expiresAt: "04/01/2027"
-      },
-      users: [
-        { id: "usr-staff-a", name: "Siti Aminah", label: "Pegawai A", role: "pegawai", position: "Kasir & Cuci", email: "siti@maxwash.id", phone: "6281298765432", commissionRate: 10 },
-        { id: "usr-staff-b", name: "Rizky Pratama", label: "Pegawai B", role: "pegawai", position: "Setrika & Express", email: "rizky@maxwash.id", phone: "6281311223344", commissionRate: 12 },
-        { id: "usr-owner-01", name: "Budi Santoso", label: "Owner Laundry", role: "owner", position: "Pemilik Outlet", email: "owner@maxwash.id", phone: "6281234567890", commissionRate: 0 },
-        { id: "usr-super-01", name: "Super Admin", label: "Super Admin", role: "superadmin", position: "Admin Aplikasi edobi", email: "admin@edobi.id", phone: "6281100000001", commissionRate: 0 }
-      ],
-      services: [
-        { id: "srv-01", name: "Cuci Komplit Reguler", unit: "Kg", price: 8000 },
-        { id: "srv-02", name: "Cuci Komplit Express", unit: "Kg", price: 15000 },
-        { id: "srv-03", name: "Setrika Saja", unit: "Kg", price: 5000 },
-        { id: "srv-04", name: "Cuci Bedcover Besar", unit: "Pcs", price: 35000 }
-      ],
-      orders: [
-        { code: "ORD-001", customer: "Customer 20", phone: "6281234560001", service: "Cuci Komplit Reguler", qty: 4.35, unit: "Kg", total: 34800, status: "Antrian", payment: "Lunas", dateIn: "20/12/2026", dateEst: "22/12/2026", handledBy: "usr-staff-a", commissionRate: 10, commission: 3480 },
-        { code: "ORD-002", customer: "Cust 22", phone: "6281234560002", service: "Cuci Komplit Reguler", qty: 8.8, unit: "Kg", total: 70400, status: "Proses", payment: "Lunas", dateIn: "20/12/2026", dateEst: "22/12/2026", handledBy: "usr-staff-a", commissionRate: 10, commission: 7040 },
-        { code: "ORD-003", customer: "Customer 15", phone: "6281234560003", service: "Cuci Komplit Express", qty: 2.0, unit: "Kg", total: 30000, status: "Siap Ambil", payment: "Belum Lunas", dateIn: "20/12/2026", dateEst: "21/12/2026", handledBy: "usr-staff-b", commissionRate: 12, commission: 3600 },
-        { code: "ORD-004", customer: "Ibu Rina", phone: "6281234560004", service: "Cuci Bedcover Besar", qty: 2.0, unit: "Pcs", total: 70000, status: "Selesai", payment: "Lunas", dateIn: "19/12/2026", dateEst: "22/12/2026", handledBy: "usr-staff-b", commissionRate: 12, commission: 8400 }
-      ],
-      expenses: [
-        { id: "exp-1", title: "Deterjen Cair 5 Liter", amount: 65000, date: "20/12/2026" },
-        { id: "exp-2", title: "Parfum Laundry Sakura", amount: 45000, date: "20/12/2026" }
-      ]
-    };
-
-    let state = loadState();
-    let currentUser = null;
-    let activeOrder = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : structuredClone(defaultState);
-      } catch {
-        return structuredClone(defaultState);
-      }
-    }
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-    function rupiah(n) {
-      return "Rp " + Number(n || 0).toLocaleString("id-ID");
-    }
-
-    function getStaffMetrics(userId) {
-      const list = state.orders.filter(o => o.handledBy === userId && o.status !== "Batal");
-      const omset = list.reduce((s, o) => s + o.total, 0);
-      const commission = list.reduce((s, o) => s + (o.commission || 0), 0);
-      return { count: list.length, omset, commission };
-    }
-
-    function renderLanding() {
-      const validOrders = state.orders.filter(o => o.status !== "Batal");
-      document.getElementById("lpOrderCount").textContent = validOrders.length;
-      document.getElementById("lpOmset").textContent = rupiah(validOrders.reduce((s, o) => s + o.total, 0));
-
-      const grid = document.getElementById("roleLoginGrid");
-      grid.innerHTML = state.users.map(u => {
-        let extra = "";
-        if (u.role === "pegawai") {
-          const m = getStaffMetrics(u.id);
-          extra = `<div style="font-size:12px;color:var(--muted);">
-            Omset: <strong>${rupiah(m.omset)}</strong><br/>
-            Komisi (${u.commissionRate}%): <strong style="color:var(--green);">${rupiah(m.commission)}</strong>
-          </div>`;
-        } else if (u.role === "owner") {
-          extra = `<div style="font-size:12px;color:var(--muted);">
-            Paket: <strong style="text-transform:uppercase;color:var(--coral);">${state.subscription.plan}</strong><br/>
-            Aktif s/d: <strong>${state.subscription.expiresAt}</strong>
-          </div>`;
-        } else {
-          extra = `<div style="font-size:12px;color:var(--muted);">
-            Kontrol penuh Owner, Pegawai, Trial/Premium & Reset Data
-          </div>`;
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>edobi - Aplikasi Kasir Laundry SaaS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        edobi: {
+                            coral: '#E84C43',
+                            coralHover: '#d13d34',
+                            lavender: '#F1F2FF',
+                            card: '#6B6D94',
+                            pastel: '#B1B4E5',
+                            pastelHover: '#9a9ed8',
+                            green: '#4CAF50',
+                            dark: '#1E1E2D'
+                        }
+                    }
+                }
+            }
         }
-        const badgeCls = u.role === "superadmin" ? "badge-purple" : u.role === "owner" ? "badge-coral" : "badge-blue";
-        return `
-          <div class="login-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="badge ${badgeCls}">${u.label}</span>
-              <i class="fa-solid ${u.role === 'superadmin' ? 'fa-shield-halved' : u.role === 'owner' ? 'fa-store' : 'fa-user-tie'}" style="color:var(--slate);"></i>
+    </script>
+    <style>
+        .fade-in { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800 antialiased selection:bg-edobi-coral selection:text-white">
+
+    <!-- ==================== GLOBAL TOAST ==================== -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[120] hidden items-center gap-2 bg-gray-900 text-white px-5 py-3 rounded-full shadow-xl text-sm font-medium">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-green-400"></i>
+        <span id="toast-message">Berhasil</span>
+    </div>
+
+    <!-- ==================== LANDING PAGE ==================== -->
+    <div class="min-h-screen flex flex-col">
+
+        <!-- Navbar -->
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 flex items-center justify-center">
+                        <svg viewBox="0 0 100 100" class="w-9 h-9 group-hover:scale-105 transition-transform">
+                            <circle cx="20" cy="30" r="6" fill="#E84C43"/>
+                            <circle cx="15" cy="48" r="4" fill="#E84C43"/>
+                            <circle cx="32" cy="18" r="3.5" fill="#E84C43"/>
+                            <circle cx="32" cy="34" r="3" fill="#E84C43"/>
+                            <path d="M25 56 C30 78, 72 80, 78 58 C82 42, 55 38, 42 50 C34 57, 40 65, 58 63 C72 61, 82 52, 82 40" stroke="#E84C43" stroke-width="11" stroke-linecap="round" fill="none"/>
+                            <path d="M40 34 C46 22, 66 20, 68 32 C69 40, 50 44, 42 48" stroke="#E84C43" stroke-width="10" stroke-linecap="round" fill="none"/>
+                        </svg>
+                    </div>
+                    <span class="text-2xl font-extrabold tracking-tight text-black">edobi</span>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+                    <a href="#fitur" class="hover:text-edobi-coral transition-colors">Fitur</a>
+                    <a href="#cara-kerja" class="hover:text-edobi-coral transition-colors">Cara Kerja</a>
+                    <a href="#harga" class="hover:text-edobi-coral transition-colors">Harga</a>
+                    <a href="#perangkat" class="hover:text-edobi-coral transition-colors">Perangkat</a>
+                </nav>
+
+                <div class="flex items-center gap-2.5" id="nav-auth-area">
+                    <button onclick="openAuthModal('login', false)" class="text-sm font-semibold text-gray-700 hover:text-edobi-coral px-3 py-2">
+                        Masuk
+                    </button>
+                    <button onclick="openAuthModal('register', false)" class="bg-edobi-coral hover:bg-edobi-coralHover text-white text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-full shadow-md shadow-red-200 transition-all active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-rocket"></i>
+                        <span>Coba Gratis</span>
+                    </button>
+                </div>
             </div>
-            <div style="font-weight:800;font-size:15px;">${u.name}</div>
-            <div style="font-size:11px;color:var(--muted);">${u.position}</div>
-            ${extra}
-            <button class="btn btn-coral btn-sm" style="margin-top:auto;" onclick="loginAsUserId('${u.id}')">
-              Masuk sebagai ${u.label}
-            </button>
-          </div>
-        `;
-      }).join("");
-    }
+        </header>
 
-    function loginAs(role) {
-      const u = state.users.find(x => x.role === role);
-      if (u) loginAsUserId(u.id);
-    }
+        <!-- Hero Section -->
+        <section class="relative bg-edobi-lavender overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-6 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 bg-white px-4 py-1.5 rounded-full shadow-sm text-xs font-bold text-edobi-coral mb-6">
+                            <span class="w-2 h-2 rounded-full bg-edobi-coral animate-pulse"></span>
+                            SAAS KASIR LAUNDRY • MULTI-TENANT & IPAYMU
+                        </div>
+                        <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900 leading-tight mb-6">
+                            Kelola Bisnis Laundry Jadi Lebih <span class="text-edobi-coral">Mudah & Rapi</span>
+                        </h1>
+                        <p class="text-lg text-gray-600 mb-8 max-w-xl mx-auto lg:mx-0">
+                            Pantau transaksi harian, komisi pegawai, status antrian cucian, pengeluaran, hingga cetak struk Bluetooth 58mm & kirim ke WhatsApp pelanggan.
+                        </p>
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                            <button onclick="startTrialFlow()" class="w-full sm:w-auto bg-edobi-coral hover:bg-edobi-coralHover text-white font-bold px-8 py-4 rounded-xl shadow-lg shadow-red-200 transition-all active:scale-95 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rocket"></i>
+                                Mulai Free Trial 15 Hari
+                            </button>
+                            <button onclick="startUpgradeFlow()" class="w-full sm:w-auto bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 font-bold px-8 py-4 rounded-xl shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-gem text-edobi-coral"></i>
+                                Upgrade Premium
+                            </button>
+                        </div>
+                        <div class="mt-8 flex items-center justify-center lg:justify-start gap-6 text-sm text-gray-500 font-medium">
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-check-circle text-green-500"></i> Tanpa Kartu Kredit</span>
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-check-circle text-green-500"></i> QRIS & VA iPaymu</span>
+                        </div>
+                    </div>
 
-    function loginAsUserId(id) {
-      currentUser = state.users.find(u => u.id === id);
-      if (!currentUser) return;
-      document.getElementById("landingView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
-      document.getElementById("activeUserName").textContent = currentUser.name;
-      document.getElementById("activeUserRole").textContent = `${currentUser.label} • ${state.outlet.name}`;
-      document.getElementById("activePlanBadge").textContent = state.subscription.plan.toUpperCase();
-      buildTabs();
-      populateForms();
-      renderAllApp();
-    }
-
-    function logout() {
-      currentUser = null;
-      document.getElementById("appView").classList.add("hidden");
-      document.getElementById("landingView").classList.remove("hidden");
-      renderLanding();
-    }
-
-    function buildTabs() {
-      const tabs = [
-        { id: "kasir", label: "Mesin Kasir & Order", icon: "fa-cash-register", roles: ["pegawai", "owner", "superadmin"] },
-        { id: "komisi", label: "Komisi Pegawai", icon: "fa-wallet", roles: ["pegawai", "owner", "superadmin"] },
-        { id: "keuangan", label: "Pengeluaran", icon: "fa-file-invoice-dollar", roles: ["owner", "superadmin"] },
-        { id: "setting", label: "Setting & Paket", icon: "fa-gear", roles: ["owner", "superadmin"] },
-        { id: "superadmin", label: "Super Admin", icon: "fa-shield-halved", roles: ["superadmin"] }
-      ].filter(t => t.roles.includes(currentUser.role));
-
-      const bar = document.getElementById("appTabs");
-      bar.innerHTML = tabs.map((t, i) => `
-        <button class="tab-btn ${i === 0 ? 'active' : ''}" data-tab="${t.id}" onclick="switchTab('${t.id}')">
-          <i class="fa-solid ${t.icon}"></i> ${t.label}
-        </button>
-      `).join("");
-      switchTab(tabs[0].id);
-    }
-
-    function switchTab(id) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + id));
-    }
-
-    function populateForms() {
-      document.getElementById("ordService").innerHTML = state.services.map(s =>
-        `<option value="${s.id}">${s.name} - ${rupiah(s.price)}/${s.unit}</option>`
-      ).join("");
-
-      const staffList = state.users.filter(u => u.role === "pegawai");
-      document.getElementById("ordEmployee").innerHTML = staffList.map(u =>
-        `<option value="${u.id}">${u.name} (${u.label} - ${u.commissionRate}%)</option>`
-      ).join("");
-      if (currentUser && currentUser.role === "pegawai") {
-        document.getElementById("ordEmployee").value = currentUser.id;
-      }
-
-      document.getElementById("setOutletName").value = state.outlet.name;
-      document.getElementById("setOutletAddr").value = state.outlet.address;
-      document.getElementById("setOutletPhone").value = state.outlet.phone;
-      document.getElementById("setOutletFooter").value = state.outlet.footer;
-
-      updateCalculator();
-    }
-
-    function updateCalculator() {
-      const srv = state.services.find(s => s.id === document.getElementById("ordService").value) || state.services[0];
-      const qty = parseFloat(document.getElementById("ordQty").value) || 0;
-      const emp = state.users.find(u => u.id === document.getElementById("ordEmployee").value);
-      const total = Math.round(srv.price * qty);
-      const comm = Math.round(total * ((emp ? emp.commissionRate : 0) / 100));
-      document.getElementById("calcTotal").textContent = rupiah(total);
-      document.getElementById("calcCommission").textContent = rupiah(comm);
-    }
-
-    document.getElementById("ordService").addEventListener("change", updateCalculator);
-    document.getElementById("ordQty").addEventListener("input", updateCalculator);
-    document.getElementById("ordEmployee").addEventListener("change", updateCalculator);
-
-    document.getElementById("newOrderForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const srv = state.services.find(s => s.id === document.getElementById("ordService").value);
-      const emp = state.users.find(u => u.id === document.getElementById("ordEmployee").value);
-      const qty = parseFloat(document.getElementById("ordQty").value) || 1;
-      const total = Math.round(srv.price * qty);
-      const commission = Math.round(total * ((emp.commissionRate || 0) / 100));
-      const now = new Date();
-      const est = new Date(now.getTime() + 2 * 86400000);
-      const fmt = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
-      const code = "ORD-" + String(state.orders.length + 1).padStart(3, "0");
-
-      state.orders.unshift({
-        code,
-        customer: document.getElementById("ordCustomer").value.trim(),
-        phone: document.getElementById("ordPhone").value.trim(),
-        service: srv.name,
-        qty,
-        unit: srv.unit,
-        total,
-        status: "Antrian",
-        payment: document.getElementById("ordPayment").value,
-        dateIn: fmt(now),
-        dateEst: fmt(est),
-        handledBy: emp.id,
-        commissionRate: emp.commissionRate,
-        commission
-      });
-      saveState();
-      e.target.reset();
-      document.getElementById("ordQty").value = 2;
-      if (currentUser.role === "pegawai") document.getElementById("ordEmployee").value = currentUser.id;
-      updateCalculator();
-      renderAllApp();
-    });
-
-    function renderAllApp() {
-      renderStats();
-      renderOrders();
-      renderKomisi();
-      renderExpenses();
-      renderOwnerPlan();
-      renderSuperadmin();
-      document.getElementById("activePlanBadge").textContent = state.subscription.plan.toUpperCase();
-    }
-
-    function renderStats() {
-      const valid = state.orders.filter(o => o.status !== "Batal");
-      const totalOmset = valid.reduce((s, o) => s + o.total, 0);
-      const totalExp = state.expenses.reduce((s, x) => s + x.amount, 0);
-      const totalComm = valid.reduce((s, o) => s + (o.commission || 0), 0);
-      const myMetrics = currentUser.role === "pegawai" ? getStaffMetrics(currentUser.id) : null;
-
-      document.getElementById("kasirStats").innerHTML = currentUser.role === "pegawai"
-        ? `
-          <div class="stat-card"><small>Order Saya</small><strong>${myMetrics.count}</strong></div>
-          <div class="stat-card"><small>Omset Saya</small><strong>${rupiah(myMetrics.omset)}</strong></div>
-          <div class="stat-card"><small>Komisi Saya (${currentUser.commissionRate}%)</small><strong style="color:var(--green);">${rupiah(myMetrics.commission)}</strong></div>
-          <div class="stat-card"><small>Total Order Toko</small><strong>${valid.length}</strong></div>
-        `
-        : `
-          <div class="stat-card"><small>Total Order</small><strong>${valid.length}</strong></div>
-          <div class="stat-card"><small>Total Omset</small><strong>${rupiah(totalOmset)}</strong></div>
-          <div class="stat-card"><small>Total Komisi Pegawai</small><strong style="color:var(--amber);">${rupiah(totalComm)}</strong></div>
-          <div class="stat-card"><small>Laba Bersih (Est)</small><strong style="color:var(--green);">${rupiah(totalOmset - totalComm - totalExp)}</strong></div>
-        `;
-    }
-
-    function renderOrders() {
-      const filter = document.getElementById("orderFilterStatus").value;
-      const list = state.orders.filter(o => filter === "ALL" || o.status === filter);
-      const el = document.getElementById("orderList");
-      if (!list.length) {
-        el.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px 0;">Belum ada order pada status ini.</div>`;
-        return;
-      }
-      el.innerHTML = list.map(o => {
-        const idx = state.orders.indexOf(o);
-        const emp = state.users.find(u => u.id === o.handledBy);
-        return `
-          <div style="border:1px solid #ececf5;border-radius:12px;padding:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <strong>${o.customer} <small style="color:var(--muted);">(${o.code})</small></strong>
-              <span class="badge ${o.status === 'Selesai' ? 'badge-green' : o.status === 'Batal' ? 'badge-coral' : 'badge-blue'}">${o.status}</span>
+                    <!-- Interactive Mockup -->
+                    <div class="lg:col-span-6 flex justify-center">
+                        <div class="relative w-full max-w-[320px] bg-white rounded-[2.5rem] shadow-2xl border-8 border-gray-900 overflow-hidden cursor-pointer group" onclick="openAuthModal('login', false)">
+                            <div class="bg-gray-900 h-5 w-32 mx-auto rounded-b-xl"></div>
+                            <div class="p-4 bg-white">
+                                <div class="flex justify-center items-center gap-1.5 mb-4">
+                                    <div class="w-5 h-5 rounded-full bg-edobi-coral flex items-center justify-center text-white text-[10px] font-bold">e</div>
+                                    <span class="font-extrabold text-black text-base">edobi</span>
+                                </div>
+                                <div class="flex justify-between items-center mb-3">
+                                    <div>
+                                        <p class="font-bold text-gray-900 text-sm">Max Wash Laundry</p>
+                                        <p class="text-[10px] text-gray-400">Jl Kemang Utara No 40</p>
+                                    </div>
+                                    <div class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+                                        <i class="fa-solid fa-shirt"></i>
+                                    </div>
+                                </div>
+                                <div class="bg-edobi-card text-white rounded-xl p-4 mb-4 shadow-md">
+                                    <div class="flex justify-between items-center border-b border-white/20 pb-2 mb-3">
+                                        <span class="text-xs opacity-90">Omset Hari Ini</span>
+                                        <span class="font-bold text-sm">Rp 271.800</span>
+                                    </div>
+                                    <div class="grid grid-cols-3 text-center gap-2">
+                                        <div><p class="text-lg font-bold">5</p><p class="text-[10px] opacity-80">Masuk</p></div>
+                                        <div><p class="text-lg font-bold">3</p><p class="text-[10px] opacity-80">Proses</p></div>
+                                        <div><p class="text-lg font-bold">1</p><p class="text-[10px] opacity-80">Terlambat</p></div>
+                                    </div>
+                                </div>
+                                <div class="space-y-2.5">
+                                    <div class="bg-edobi-coral text-white text-center py-2.5 rounded-lg text-xs font-bold shadow">TRANSAKSI BARU</div>
+                                    <div class="bg-edobi-pastel text-white text-center py-2.5 rounded-lg text-xs font-bold">PENGELUARAN</div>
+                                </div>
+                            </div>
+                            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span class="bg-white text-gray-900 font-bold text-sm px-5 py-2.5 rounded-full shadow-lg">
+                                    <i class="fa-solid fa-right-to-bracket mr-1.5 text-edobi-coral"></i> Login Owner / Pegawai
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div style="font-size:12px;color:var(--muted);margin:4px 0;">
-              ${o.service} • ${o.qty} ${o.unit} • <strong>${rupiah(o.total)}</strong> (${o.payment})<br/>
-              Pegawai: <strong>${emp ? emp.name : '-'}</strong> • Komisi: <strong style="color:var(--green);">${rupiah(o.commission)}</strong>
+        </section>
+
+        <!-- Fitur Unggulan -->
+        <section id="fitur" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <h2 class="text-3xl font-extrabold text-gray-900 mb-4">Fitur Unggulan edobi</h2>
+                    <p class="text-gray-600">Semua kebutuhan operasional kasir dan pemilik bisnis laundry tersedia dalam satu aplikasi yang ringan dan aman di Cloudflare D1.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="p-6 rounded-2xl border border-gray-100 hover:border-edobi-pastel hover:shadow-lg transition-all bg-white">
+                        <div class="w-12 h-12 rounded-xl bg-red-50 text-edobi-coral flex items-center justify-center text-xl mb-5"><i class="fa-solid fa-clipboard-check"></i></div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-2">Manajemen Transaksi & Antrian</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">Lacak setiap cucian mulai dari Antrian, Proses, Siap Ambil, Selesai, hingga pelunasan otomatis.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl border border-gray-100 hover:border-edobi-pastel hover:shadow-lg transition-all bg-white">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 text-edobi-card flex items-center justify-center text-xl mb-5"><i class="fa-solid fa-users-gear"></i></div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-2">Komisi Pegawai Otomatis</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">Pisahkan akun Pegawai A, Pegawai B, dan Owner. Komisi dihitung otomatis di sisi server setiap order masuk.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl border border-gray-100 hover:border-edobi-pastel hover:shadow-lg transition-all bg-white">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-5"><i class="fa-solid fa-store"></i></div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-2">Multi-Tenant & Multi-Outlet</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">Data setiap pemilik laundry terisolasi aman berdasarkan ID outlet. Paket Premium mendukung hingga 5 kios.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl border border-gray-100 hover:border-edobi-pastel hover:shadow-lg transition-all bg-white">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-5"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-2">Pembayaran iPaymu Valid</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">Aktivasi paket Premium terverifikasi server-to-server via webhook iPaymu (QRIS, VA, E-Wallet).</p>
+                    </div>
+                    <div class="p-6 rounded-2xl border border-gray-100 hover:border-edobi-pastel hover:shadow-lg transition-all bg-white">
+                        <div class="w-12 h-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center text-xl mb-5"><i class="fa-brands fa-whatsapp"></i></div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-2">Struk 58mm & Kirim WA</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">Cetak struk printer thermal Bluetooth Eppos 58mm atau teruskan nota digital langsung ke WA pelanggan.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl border border-gray-100 hover:shadow-lg transition-all flex flex-col justify-between bg-edobi-lavender/60">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900 mb-2">Siap Mencoba?</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed mb-4">Daftar akun Owner sekarang dan nikmati Free Trial 15 hari tanpa kartu kredit.</p>
+                        </div>
+                        <button onclick="startTrialFlow()" class="w-full bg-edobi-card hover:opacity-95 text-white text-sm font-bold py-3 rounded-xl transition-all">
+                            Daftar Trial Gratis <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-              <select style="width:auto;padding:5px 8px;font-size:12px;" onchange="changeOrderStatus(${idx}, this.value)">
-                ${["Antrian","Proses","Siap Ambil","Selesai","Batal"].map(st => `<option ${st === o.status ? 'selected' : ''}>${st}</option>`).join("")}
-              </select>
-              <button class="btn btn-coral btn-sm" onclick="openReceipt(${idx})"><i class="fa-solid fa-receipt"></i> Struk & WA</button>
+        </section>
+
+        <!-- Cara Kerja -->
+        <section id="cara-kerja" class="py-16 bg-gray-50 border-y border-gray-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-extrabold text-gray-900 mb-3">Cara Kerja edobi</h2>
+                    <p class="text-gray-600">Hanya 3 langkah mudah untuk mendigitalkan operasional laundry Anda.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm">
+                        <div class="w-12 h-12 rounded-full bg-edobi-coral text-white font-extrabold text-lg flex items-center justify-center mx-auto mb-4">1</div>
+                        <h3 class="font-bold text-gray-900 mb-2">Daftar / Login Owner</h3>
+                        <p class="text-sm text-gray-600">Buat akun Owner untuk mendapatkan 15 hari Free Trial atau masuk dengan akun yang sudah terdaftar.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm">
+                        <div class="w-12 h-12 rounded-full bg-edobi-card text-white font-extrabold text-lg flex items-center justify-center mx-auto mb-4">2</div>
+                        <h3 class="font-bold text-gray-900 mb-2">Upgrade via iPaymu</h3>
+                        <p class="text-sm text-gray-600">Bayar Rp 55.000/bulan via QRIS atau VA. Paket aktif otomatis setelah webhook server terverifikasi.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm">
+                        <div class="w-12 h-12 rounded-full bg-green-500 text-white font-extrabold text-lg flex items-center justify-center mx-auto mb-4">3</div>
+                        <h3 class="font-bold text-gray-900 mb-2">Kelola Kasir & Komisi</h3>
+                        <p class="text-sm text-gray-600">Input order, cetak struk 58mm, kirim nota WA, dan pantau laporan komisi pegawai secara real-time.</p>
+                    </div>
+                </div>
             </div>
-          </div>
-        `;
-      }).join("");
-    }
+        </section>
 
-    function changeOrderStatus(idx, newStatus) {
-      state.orders[idx].status = newStatus;
-      saveState();
-      renderAllApp();
-    }
+        <!-- Paket Harga -->
+        <section id="harga" class="py-20 bg-white">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-extrabold text-gray-900 mb-4">Pilihan Paket Terjangkau</h2>
+                    <p class="text-gray-600">Mulai gratis 15 hari, upgrade ke Premium kapan saja melalui pembayaran iPaymu yang aman.</p>
+                </div>
 
-    function renderKomisi() {
-      const staff = state.users.filter(u => u.role === "pegawai");
-      document.getElementById("komisiTableBody").innerHTML = staff.map(u => {
-        const m = getStaffMetrics(u.id);
-        return `
-          <tr>
-            <td><strong>${u.name}</strong><br/><small style="color:var(--muted);">${u.label}</small></td>
-            <td>${u.position}</td>
-            <td><span class="badge badge-blue">${u.commissionRate}%</span></td>
-            <td>${m.count}</td>
-            <td>${rupiah(m.omset)}</td>
-            <td><strong style="color:var(--green);">${rupiah(m.commission)}</strong></td>
-          </tr>
-        `;
-      }).join("");
-    }
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+                    <!-- Free Trial -->
+                    <div class="bg-white rounded-3xl p-8 border-2 border-gray-100 shadow-sm flex flex-col">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                                <i class="fa-solid fa-hourglass-start text-lg"></i>
+                            </div>
+                            <h3 class="text-2xl font-extrabold text-gray-900">Free Trial</h3>
+                        </div>
+                        <div class="mb-6">
+                            <span class="text-4xl font-extrabold text-gray-900">Gratis</span>
+                            <span class="text-gray-500 text-sm"> / 15 hari</span>
+                        </div>
+                        <ul class="space-y-4 text-gray-600 text-sm flex-1 mb-8">
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-0.5"></i><span>Berlaku 15 hari sejak mendaftar</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-0.5"></i><span>Maksimal 1 kios laundry</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-0.5"></i><span>Semua fitur kasir & komisi terbuka</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-xmark text-gray-400 mt-0.5"></i><span>Tidak dapat diperpanjang</span></li>
+                        </ul>
+                        <button onclick="startTrialFlow()" class="w-full py-3.5 rounded-xl font-bold bg-edobi-lavender text-edobi-card hover:bg-indigo-100 transition-colors">
+                            Mulai Trial Gratis
+                        </button>
+                    </div>
 
-    document.getElementById("newExpenseForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const now = new Date();
-      state.expenses.unshift({
-        id: "exp-" + Date.now(),
-        title: document.getElementById("expTitle").value.trim(),
-        amount: parseInt(document.getElementById("expAmount").value, 10) || 0,
-        date: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`
-      });
-      saveState();
-      e.target.reset();
-      renderAllApp();
-    });
+                    <!-- Premium -->
+                    <div class="bg-white rounded-3xl p-8 border-2 border-edobi-coral shadow-xl relative flex flex-col">
+                        <div class="absolute -top-3.5 right-6 bg-edobi-coral text-white text-xs font-bold px-4 py-1 rounded-full shadow">
+                            PALING POPULER
+                        </div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i class="fa-solid fa-gem text-lg"></i>
+                            </div>
+                            <h3 class="text-2xl font-extrabold text-gray-900">Premium</h3>
+                        </div>
+                        <div class="mb-6">
+                            <span class="text-4xl font-extrabold text-gray-900">Rp 55.000</span>
+                            <span class="text-gray-500 text-sm"> / bulan</span>
+                        </div>
+                        <ul class="space-y-4 text-gray-600 text-sm flex-1 mb-8">
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i><span>Berlaku 30 hari dan dapat diperpanjang</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i><span>Bisa memiliki maksimal 5 kios laundry</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i><span>Pembayaran otomatis QRIS / VA via iPaymu</span></li>
+                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i><span>Prioritas dukungan teknis</span></li>
+                        </ul>
+                        <button id="btn-upgrade-card" onclick="startUpgradeFlow()" class="w-full py-3.5 rounded-xl font-bold bg-edobi-coral text-white hover:bg-edobi-coralHover shadow-lg shadow-red-200 transition-colors flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>Upgrade Premium via iPaymu</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-    function renderExpenses() {
-      document.getElementById("expenseList").innerHTML = state.expenses.map(ex => `
-        <div class="row" style="padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px;">
-          <div><strong>${ex.title}</strong><br/><small style="color:var(--muted);">${ex.date}</small></div>
-          <strong style="color:var(--coral);">- ${rupiah(ex.amount)}</strong>
+        <!-- Perangkat Pendukung -->
+        <section id="perangkat" class="py-20 bg-edobi-lavender">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight mb-5">Device Untuk Membantu Bisnis Anda</h2>
+                    <p class="text-gray-600 text-lg mb-8 leading-relaxed"><strong class="text-gray-900">Eppos</strong> adalah printer bluetooth mini 58mm yang praktis untuk mencetak struk kasir edobi langsung dari HP Android.</p>
+                    <ul class="space-y-3 text-gray-700 font-medium text-sm">
+                        <li class="bg-white p-4 rounded-xl shadow-sm flex items-center gap-3"><i class="fa-brands fa-bluetooth-b text-emerald-600 text-lg w-6 text-center"></i> Mudah dihubungkan ke smartphone Android</li>
+                        <li class="bg-white p-4 rounded-xl shadow-sm flex items-center gap-3"><i class="fa-solid fa-scroll text-emerald-600 text-lg w-6 text-center"></i> Ukuran kertas thermal standar 58mm</li>
+                        <li class="bg-white p-4 rounded-xl shadow-sm flex items-center gap-3"><i class="fa-solid fa-receipt text-emerald-600 text-lg w-6 text-center"></i> Cocok untuk cetak struk & kirim nota WhatsApp</li>
+                    </ul>
+                </div>
+                <div class="flex justify-center">
+                    <div class="bg-white rounded-3xl p-10 shadow-xl max-w-md w-full text-center">
+                        <div class="w-36 h-36 mx-auto mb-6 rounded-3xl bg-gray-900 flex flex-col items-center justify-center shadow-2xl">
+                            <i class="fa-solid fa-print text-white text-5xl"></i>
+                            <span class="text-white/70 text-[10px] font-bold tracking-widest mt-2">EPPOS 58MM</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-gray-900 mb-2">Eppos Bluetooth Mini</h3>
+                        <p class="text-sm text-gray-500">Siap digunakan bersama aplikasi kasir edobi.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-edobi-dark text-gray-400 py-10 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-edobi-coral text-white flex items-center justify-center font-extrabold text-lg">e</div>
+                    <span class="text-xl font-extrabold text-white">edobi</span>
+                    <span class="text-xs border-l border-gray-700 pl-3 ml-1">SaaS Kasir Laundry V3</span>
+                </div>
+                <div class="text-sm">&copy; 2026 edobi.id. Semua hak cipta dilindungi.</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== MODAL LOGIN / DAFTAR OWNER (TERHUBUNG D1 + IPAYMU) ==================== -->
+    <div id="auth-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl fade-in">
+            <div class="bg-edobi-dark text-white px-6 py-4 flex justify-between items-center">
+                <div>
+                    <h3 class="font-bold text-base" id="auth-modal-title">Masuk ke Akun edobi</h3>
+                    <p class="text-[11px] text-gray-300" id="auth-modal-subtitle">Owner, Pegawai, atau Super Admin</p>
+                </div>
+                <button onclick="closeAuthModal()" class="text-gray-300 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <!-- Banner Info jika user menekan Upgrade sebelum login -->
+            <div id="upgrade-intent-banner" class="hidden bg-amber-50 border-b border-amber-200 px-6 py-3 text-xs text-amber-800 font-medium">
+                <i class="fa-solid fa-crown text-amber-500 mr-1.5"></i>
+                Silakan masuk atau daftar sebagai <strong>Owner Laundry</strong> terlebih dahulu. Setelah login, Anda akan langsung diarahkan ke pembayaran <strong>iPaymu Rp 55.000/bln</strong>.
+            </div>
+
+            <div class="p-6">
+                <!-- Tabs -->
+                <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl mb-5">
+                    <button id="tab-btn-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-sm font-bold bg-white text-gray-900 shadow-sm transition-all">Masuk</button>
+                    <button id="tab-btn-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-sm font-bold text-gray-500 transition-all">Daftar Owner</button>
+                </div>
+
+                <!-- Error Box -->
+                <div id="auth-error" class="hidden mb-4 bg-red-50 border border-red-200 text-red-700 text-xs px-3.5 py-2.5 rounded-xl font-medium"></div>
+
+                <!-- Form Login -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Email atau No. WhatsApp</label>
+                        <input type="text" id="login-identifier" required placeholder="owner@maxwash.id atau 62812..." class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-edobi-coral">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-edobi-coral">
+                    </div>
+                    <button type="submit" id="btn-submit-login" class="w-full bg-edobi-coral hover:bg-edobi-coralHover text-white font-bold py-3 rounded-xl shadow-md transition-all text-sm">
+                        Masuk Sekarang
+                    </button>
+                </form>
+
+                <!-- Form Daftar Owner Trial -->
+                <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Nama Pemilik (Owner)</label>
+                        <input type="text" id="reg-name" required placeholder="Contoh: Budi Santoso" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-edobi-coral">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Nama Laundry / Outlet</label>
+                        <input type="text" id="reg-outlet" required placeholder="Contoh: Bersih Kilat Laundry" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-edobi-coral">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">No. WhatsApp</label>
+                            <input type="tel" id="reg-phone" required placeholder="62812..." class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-edobi-coral">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Email (opsional)</label>
+                            <input type="email" id="reg-email" placeholder="owner@laundry.id" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-edobi-coral">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Password (min. 6 karakter)</label>
+                        <input type="password" id="reg-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-edobi-coral">
+                    </div>
+                    <button type="submit" id="btn-submit-register" class="w-full bg-edobi-coral hover:bg-edobi-coralHover text-white font-bold py-3 rounded-xl shadow-md transition-all text-sm">
+                        Daftar & Aktifkan Trial 15 Hari
+                    </button>
+                </form>
+
+                <p class="mt-4 text-[11px] text-gray-400 text-center">
+                    Pembayaran Premium diproses aman server-to-server melalui <strong>iPaymu</strong>.
+                </p>
+            </div>
         </div>
-      `).join("");
-    }
+    </div>
 
-    document.getElementById("outletForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      state.outlet.name = document.getElementById("setOutletName").value.trim();
-      state.outlet.address = document.getElementById("setOutletAddr").value.trim();
-      state.outlet.phone = document.getElementById("setOutletPhone").value.trim();
-      state.outlet.footer = document.getElementById("setOutletFooter").value.trim();
-      saveState();
-      alert("Pengaturan outlet berhasil disimpan.");
-      renderAllApp();
-    });
+    <!-- ==================== JAVASCRIPT INTEGRASI AUTH & IPAYMU ==================== -->
+    <script>
+        let currentSessionUser = null;
+        let pendingUpgrade = false;
 
-    function renderOwnerPlan() {
-      document.getElementById("ownerPlanBox").innerHTML = `
-        <div class="row"><span>Paket Aktif:</span><strong style="text-transform:uppercase;">${state.subscription.plan}</strong></div>
-        <div class="row"><span>Maks. Outlet:</span><strong>${state.subscription.maxOutlets} Kios</strong></div>
-        <div class="row"><span>Berlaku s/d:</span><strong>${state.subscription.expiresAt}</strong></div>
-      `;
-    }
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-message').textContent = msg;
+            icon.className = isError
+                ? 'fa-solid fa-circle-exclamation text-red-400'
+                : 'fa-solid fa-circle-check text-green-400';
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3500);
+        }
 
-    function upgradeToPremium() {
-      state.subscription = { plan: "premium", status: "active", maxOutlets: 5, expiresAt: "20/01/2027" };
-      saveState();
-      alert("Berhasil! Akun Owner sekarang aktif di paket PREMIUM (maks. 5 kios).");
-      renderAllApp();
-    }
+        function showAuthError(msg) {
+            const box = document.getElementById('auth-error');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
 
-    function renderSuperadmin() {
-      const owners = state.users.filter(u => u.role === "owner").length;
-      const staff = state.users.filter(u => u.role === "pegawai").length;
-      document.getElementById("superStats").innerHTML = `
-        <div class="stat-card"><small>Total Owner</small><strong>${owners}</strong></div>
-        <div class="stat-card"><small>Total Pegawai</small><strong>${staff}</strong></div>
-        <div class="stat-card"><small>Status Paket Owner</small><strong style="text-transform:uppercase;color:var(--coral);">${state.subscription.plan}</strong></div>
-      `;
-      document.getElementById("superTableBody").innerHTML = state.users.map(u => `
-        <tr>
-          <td><strong>${u.name}</strong></td>
-          <td><span class="badge badge-purple">${u.role}</span></td>
-          <td>${u.email}<br/><small>${u.phone}</small></td>
-          <td>${u.role === 'pegawai' ? u.commissionRate + '%' : (u.role === 'owner' ? state.subscription.plan.toUpperCase() : 'ALL ACCESS')}</td>
-          <td>${u.role === 'owner' ? `<button class="btn btn-coral btn-sm" onclick="toggleOwnerPlan()">Ubah Trial/Premium</button>` : '-'}</td>
-        </tr>
-      `).join("");
-    }
+        function clearAuthError() {
+            const box = document.getElementById('auth-error');
+            box.classList.add('hidden');
+            box.textContent = '';
+        }
 
-    function toggleOwnerPlan() {
-      state.subscription.plan = state.subscription.plan === "trial" ? "premium" : "trial";
-      state.subscription.maxOutlets = state.subscription.plan === "premium" ? 5 : 1;
-      saveState();
-      renderAllApp();
-    }
+        // Cek sesi aktif saat halaman LP dimuat
+        async function checkSession() {
+            try {
+                const res = await fetch('/api/auth/me');
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.ok && data.user) {
+                    currentSessionUser = data.user;
+                    const navArea = document.getElementById('nav-auth-area');
+                    navArea.innerHTML = `
+                        <a href="/app.html" class="bg-edobi-lavender text-edobi-card text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full hover:bg-indigo-100 transition-colors">
+                            <i class="fa-solid fa-user mr-1"></i> ${data.user.name}
+                        </a>
+                        <a href="/app.html" class="bg-edobi-coral hover:bg-edobi-coralHover text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-md shadow-red-200 transition-all">
+                            Dashboard
+                        </a>
+                    `;
+                }
+            } catch (e) {
+                // Abaikan jika offline / belum login
+            }
+        }
 
-    function resetDemoData() {
-      if (!confirm("Reset semua data ke kondisi awal demo?")) return;
-      state = structuredClone(defaultState);
-      saveState();
-      renderAllApp();
-    }
+        function openAuthModal(tab = 'login', upgradeAfterAuth = false) {
+            pendingUpgrade = upgradeAfterAuth;
+            clearAuthError();
+            switchAuthTab(tab);
 
-    function openReceipt(idx) {
-      activeOrder = state.orders[idx];
-      document.getElementById("receiptContent").innerHTML = `
-        <div class="center"><strong>${state.outlet.name.toUpperCase()}</strong><br/>${state.outlet.address}</div>
-        <hr/>
-        <div class="row"><span>No. Order</span><span>${activeOrder.code}</span></div>
-        <div class="row"><span>Pelanggan</span><span>${activeOrder.customer}</span></div>
-        <div class="row"><span>No. WA</span><span>${activeOrder.phone}</span></div>
-        <div class="row"><span>Masuk</span><span>${activeOrder.dateIn}</span></div>
-        <div class="row"><span>Est. Selesai</span><span>${activeOrder.dateEst}</span></div>
-        <hr/>
-        <div>${activeOrder.service}</div>
-        <div class="row"><span>Qty: ${activeOrder.qty} ${activeOrder.unit}</span><span>${rupiah(activeOrder.total)}</span></div>
-        <hr/>
-        <div class="row"><strong>TOTAL</strong><strong>${rupiah(activeOrder.total)}</strong></div>
-        <div class="row"><span>Status</span><span>${activeOrder.status} (${activeOrder.payment})</span></div>
-        <hr/>
-        <div class="center" style="font-size:11px;color:#6b7280;">${state.outlet.footer}</div>
-      `;
-      document.getElementById("receiptModal").classList.add("open");
-    }
+            const banner = document.getElementById('upgrade-intent-banner');
+            if (upgradeAfterAuth) {
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
 
-    function closeReceipt() {
-      document.getElementById("receiptModal").classList.remove("open");
-    }
+            const modal = document.getElementById('auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
 
-    function sendWA() {
-      if (!activeOrder) return;
-      const phone = (activeOrder.phone || "").replace(/[^0-9]/g, "");
-      const text = [
-        `*${state.outlet.name.toUpperCase()}*`,
-        state.outlet.address,
-        "--------------------------------",
-        `No. Order   : ${activeOrder.code}`,
-        `Pelanggan   : ${activeOrder.customer}`,
-        `Masuk       : ${activeOrder.dateIn}`,
-        `Est. Selesai: ${activeOrder.dateEst}`,
-        `Layanan     : ${activeOrder.service}`,
-        `Qty         : ${activeOrder.qty} ${activeOrder.unit}`,
-        `Status      : ${activeOrder.status} (${activeOrder.payment})`,
-        "--------------------------------",
-        `*TOTAL      : ${rupiah(activeOrder.total)}*`,
-        "",
-        state.outlet.footer
-      ].join("\n");
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank");
-    }
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingUpgrade = false;
+        }
 
-    renderLanding();
-  </script>
+        function switchAuthTab(tab) {
+            clearAuthError();
+            const isLogin = tab === 'login';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-register').classList.toggle('hidden', isLogin);
+
+            const btnLogin = document.getElementById('tab-btn-login');
+            const btnReg = document.getElementById('tab-btn-register');
+            btnLogin.className = isLogin
+                ? 'py-2 rounded-lg text-sm font-bold bg-white text-gray-900 shadow-sm transition-all'
+                : 'py-2 rounded-lg text-sm font-bold text-gray-500 transition-all';
+            btnReg.className = !isLogin
+                ? 'py-2 rounded-lg text-sm font-bold bg-white text-gray-900 shadow-sm transition-all'
+                : 'py-2 rounded-lg text-sm font-bold text-gray-500 transition-all';
+
+            document.getElementById('auth-modal-title').textContent = isLogin ? 'Masuk ke Akun edobi' : 'Daftar Owner (Trial 15 Hari)';
+        }
+
+        // Aksi tombol Free Trial di LP
+        function startTrialFlow() {
+            if (currentSessionUser) {
+                window.location.href = '/app.html';
+                return;
+            }
+            openAuthModal('register', false);
+        }
+
+        // Aksi tombol Upgrade Premium di LP
+        async function startUpgradeFlow() {
+            if (!currentSessionUser) {
+                openAuthModal('login', true);
+                return;
+            }
+            if (currentSessionUser.role !== 'owner' && currentSessionUser.role !== 'superadmin') {
+                showToast('Hanya akun Owner yang dapat melakukan upgrade Premium.', true);
+                return;
+            }
+            await createIpaymuPayment();
+        }
+
+        // Panggil backend POST /api/payment/create (iPaymu v2)
+        async function createIpaymuPayment() {
+            showToast('Menghubungkan ke pembayaran iPaymu...');
+            try {
+                const res = await fetch('/api/payment/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok || !data.payment_url) {
+                    showToast(data.error || 'Gagal membuat link pembayaran iPaymu.', true);
+                    return;
+                }
+                // Redirect ke halaman pembayaran resmi iPaymu (QRIS / VA / E-Wallet)
+                window.location.href = data.payment_url;
+            } catch (err) {
+                showToast('Terjadi kesalahan koneksi ke server pembayaran.', true);
+            }
+        }
+
+        // Handle Login
+        async function handleLogin(e) {
+            e.preventDefault();
+            clearAuthError();
+            const btn = document.getElementById('btn-submit-login');
+            const origText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Memproses...';
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        identifier: document.getElementById('login-identifier').value.trim(),
+                        password: document.getElementById('login-password').value
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    showAuthError(data.error || 'Email/No. WA atau password salah.');
+                    btn.disabled = false;
+                    btn.innerHTML = origText;
+                    return;
+                }
+
+                currentSessionUser = data.user;
+                if (pendingUpgrade) {
+                    if (data.user.role !== 'owner' && data.user.role !== 'superadmin') {
+                        closeAuthModal();
+                        showToast('Anda login bukan sebagai Owner. Upgrade hanya untuk akun Owner.', true);
+                        setTimeout(() => { window.location.href = '/app.html'; }, 1500);
+                        return;
+                    }
+                    await createIpaymuPayment();
+                    return;
+                }
+
+                window.location.href = '/app.html';
+            } catch (err) {
+                showAuthError('Gagal terhubung ke server.');
+                btn.disabled = false;
+                btn.innerHTML = origText;
+            }
+        }
+
+        // Handle Daftar Owner Baru
+        async function handleRegister(e) {
+            e.preventDefault();
+            clearAuthError();
+            const btn = document.getElementById('btn-submit-register');
+            const origText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Mendaftarkan...';
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: document.getElementById('reg-name').value.trim(),
+                        outlet_name: document.getElementById('reg-outlet').value.trim(),
+                        phone: document.getElementById('reg-phone').value.trim(),
+                        email: document.getElementById('reg-email').value.trim(),
+                        password: document.getElementById('reg-password').value
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    showAuthError(data.error || 'Pendaftaran gagal.');
+                    btn.disabled = false;
+                    btn.innerHTML = origText;
+                    return;
+                }
+
+                currentSessionUser = data.user;
+                if (pendingUpgrade) {
+                    await createIpaymuPayment();
+                    return;
+                }
+
+                window.location.href = '/app.html';
+            } catch (err) {
+                showAuthError('Gagal terhubung ke server.');
+                btn.disabled = false;
+                btn.innerHTML = origText;
+            }
+        }
+
+        // Inisialisasi
+        checkSession();
+    </script>
 </body>
 </html>
