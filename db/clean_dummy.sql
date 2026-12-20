@@ -1,0 +1,10 @@
+PRAGMA foreign_keys = OFF;
+DELETE FROM expenses WHERE is_dummy = 1;
+DELETE FROM orders WHERE is_dummy = 1;
+DELETE FROM customers WHERE is_dummy = 1;
+DELETE FROM services WHERE is_dummy = 1;
+DELETE FROM subscriptions WHERE is_dummy = 1;
+DELETE FROM employees WHERE is_dummy = 1;
+DELETE FROM outlets WHERE is_dummy = 1;
+DELETE FROM users WHERE is_dummy = 1;
+PRAGMA foreign_keys = ON;

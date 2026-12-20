@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>edobi - SaaS Kasir Laundry</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root { --coral:#E84C43; --bg:#F1F2FF; --dark:#1E2433; --muted:#64748B; --slate:#6B6D94; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--dark); }
+    .wrap { max-width:980px; margin:0 auto; padding:0 16px; }
+    header { background:#fff; border-bottom:1px solid #e6e8f5; padding:12px 0; }
+    .nav { display:flex; justify-content:space-between; align-items:center; }
+    .brand { font-size:22px; font-weight:900; display:flex; gap:8px; align-items:center; }
+    .brand i { color:var(--coral); }
+    .grid { display:grid; gap:18px; grid-template-columns:1fr; margin-top:28px; }
+    @media(min-width:768px){ .grid{ grid-template-columns:1.1fr 0.9fr; align-items:start; } }
+    .card { background:#fff; border:1px solid #e6e8f5; border-radius:16px; padding:20px; }
+    .btn { border:none; border-radius:10px; padding:11px 16px; font-weight:700; cursor:pointer; width:100%; font-size:14px; }
+    .btn-coral { background:var(--coral); color:#fff; }
+    .tabs { display:flex; gap:8px; margin-bottom:14px; }
+    .tab { flex:1; padding:8px; border-radius:8px; border:1px solid #d1d5db; background:#fff; font-weight:700; cursor:pointer; }
+    .tab.active { background:var(--dark); color:#fff; border-color:var(--dark); }
+    label { display:block; font-size:12px; font-weight:700; margin:10px 0 4px; }
+    input { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; }
+    .msg { font-size:12px; margin-top:10px; padding:8px 10px; border-radius:8px; display:none; }
+    .msg.err { display:block; background:#FEE2E2; color:#991B1B; }
+    .hint { font-size:11px; color:var(--muted); margin-top:12px; line-height:1.5; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand"><i class="fa-solid fa-soap"></i> edobi</div>
+      <span style="font-size:12px;font-weight:700;color:var(--slate);">SaaS V3 • Cloudflare D1</span>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-bottom:48px;">
+    <div class="grid">
+      <div>
+        <h1 style="font-size:32px;line-height:1.2;margin:0 0 10px;">Aplikasi Kasir Laundry Multi-Tenant & Komisi Pegawai</h1>
+        <p style="color:var(--muted);line-height:1.6;">Satu platform untuk banyak outlet laundry. Setiap akun terisolasi di database <strong>Cloudflare D1</strong> dengan login aman, kalkulasi komisi otomatis, cetak thermal 58mm, dan kirim struk ke WhatsApp pelanggan.</p>
+        <div class="card" style="margin-top:16px;">
+          <strong>Paket Langganan</strong>
+          <ul style="font-size:13px;color:var(--muted);line-height:1.8;padding-left:18px;margin:8px 0 0;">
+            <li><strong>Free Trial 15 Hari:</strong> Gratis, 1 outlet, semua fitur terbuka.</li>
+            <li><strong>Premium Rp 55.000/bln:</strong> Maks. 5 outlet, perpanjang via QRIS/Midtrans.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="tab active" id="tabLoginBtn" onclick="switchAuth('login')">Masuk</button>
+          <button class="tab" id="tabRegBtn" onclick="switchAuth('register')">Daftar Trial 15 Hari</button>
+        </div>
+
+        <form id="loginForm">
+          <label>Email atau No. WhatsApp</label>
+          <input type="text" id="loginId" placeholder="owner@maxwash.id" required />
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••" required />
+          <button type="submit" class="btn btn-coral" style="margin-top:14px;">Masuk ke Aplikasi Kasir</button>
+        </form>
+
+        <form id="regForm" style="display:none;">
+          <label>Nama Pemilik</label>
+          <input type="text" id="regName" required />
+          <label>Nama Laundry</label>
+          <input type="text" id="regOutlet" required />
+          <label>No. WhatsApp</label>
+          <input type="tel" id="regPhone" placeholder="62812..." required />
+          <label>Email (opsional)</label>
+          <input type="email" id="regEmail" />
+          <label>Password (min. 6 karakter)</label>
+          <input type="password" id="regPass" minlength="6" required />
+          <button type="submit" class="btn btn-coral" style="margin-top:14px;">Buat Akun & Mulai Trial</button>
+        </form>
+
+        <div id="authMsg" class="msg"></div>
+        <div class="hint">
+          Akun dummy (setelah run <code>seed_dummy.sql</code>):<br/>
+          Owner: <code>owner@maxwash.id</code> • Pegawai A: <code>siti@maxwash.id</code> • Pegawai B: <code>rizky@maxwash.id</code> • Admin: <code>admin@edobi.id</code> (password: <code>123456</code>).
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function switchAuth(mode) {
+      document.getElementById("loginForm").style.display = mode === "login" ? "block" : "none";
+      document.getElementById("regForm").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegBtn").classList.toggle("active", mode === "register");
+      document.getElementById("authMsg").className = "msg";
+    }
+
+    function showErr(txt) {
+      const m = document.getElementById("authMsg");
+      m.textContent = txt;
+      m.className = "msg err";
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identifier: document.getElementById("loginId").value,
+          password: document.getElementById("loginPass").value
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) return showErr(data.error || "Gagal login");
+      window.location.href = "/app.html";
+    });
+
+    document.getElementById("regForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: document.getElementById("regName").value,
+          outlet_name: document.getElementById("regOutlet").value,
+          phone: document.getElementById("regPhone").value,
+          email: document.getElementById("regEmail").value,
+          password: document.getElementById("regPass").value
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) return showErr(data.error || "Gagal mendaftar");
+      window.location.href = "/app.html";
+    });
+  </script>
+</body>
+</html>
