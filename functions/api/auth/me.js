@@ -4,4 +4,3 @@ export async function onRequestGet({ request, env }) {
   if (!session) return json({ ok: false, error: "Unauthorized" }, 401);
   return json({ ok: true, user: session });
 }
- 
