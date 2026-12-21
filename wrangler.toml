@@ -9,4 +9,4 @@ database_id = "6a5c7b74-5fcd-4ca2-b724-fd973aad543b"
 
 # Tambahkan Secret di Dashboard Cloudflare Pages -> Settings -> Environment Variables:
 # AUTH_SECRET = "Nikah1309@Nikah1309@Nikah1309@Nikah1309@"
-# WEBHOOK_SECRET = "ganti-dengan-token-rahasia-midtrans-atau-lynk"
+# WEBHOOK_SECRET = "A033A8DF-8C18-4DE1-95B1-6A4936200FE8" 
